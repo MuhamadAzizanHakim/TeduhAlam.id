@@ -330,20 +330,9 @@ try {
     }
 
     if ($method === 'GET' && $path === 'health') {
-        try {
-            db()->query('SELECT 1');
-            respond(['ok' => true, 'database' => 'connected']);
-        } catch (Throwable $err) {
-            respond([
-                'ok' => false,
-                'error_detail' => $err->getMessage(),
-                'db_host_set' => getenv('DB_HOST') !== false && getenv('DB_HOST') !== '',
-                'db_name' => getenv('DB_NAME') ?: 'EMPTY',
-                'db_port' => getenv('DB_PORT') ?: 'EMPTY',
-                'ca_exists' => is_file('/etc/ssl/certs/ca-certificates.crt'),
-            ], 500);
-        }
+        db()->query('SELECT 1'); respond(['ok'=>true,'database'=>'connected']);
     }
+
 
     if ($method === 'GET' && $path === 'public-catalog') {
         $pdo = db();
