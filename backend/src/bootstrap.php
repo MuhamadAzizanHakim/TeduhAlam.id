@@ -34,23 +34,21 @@ function db(): PDO
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
     ];
+    $isLocal = in_array(strtolower($host), ['127.0.0.1', 'localhost', '::1'], true);
     $sslCa = trim((string)(getenv('DB_SSL_CA') ?: ''));
-    $sslRequired = filter_var(getenv('DB_SSL_REQUIRED') ?: 'false', FILTER_VALIDATE_BOOLEAN);
-    if ($sslRequired) {
+    if (!$isLocal) {
         if ($sslCa === '' && is_file('/etc/ssl/certs/ca-certificates.crt')) {
             $sslCa = '/etc/ssl/certs/ca-certificates.crt';
         }
-        if ($sslCa !== '' && is_file($sslCa) && is_readable($sslCa)) {
+        if ($sslCa !== '') {
             $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
-            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
         }
-    } elseif ($sslCa !== '' && is_file($sslCa) && is_readable($sslCa)) {
-        $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
-        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
     }
     $pdo = new PDO("mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4", $user, $password, $options);
     return $pdo;
 }
+
+
 
 function respond(mixed $data, int $status = 200): never
 {
