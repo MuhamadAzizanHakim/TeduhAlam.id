@@ -26,7 +26,7 @@ function db(): PDO
     if ($pdo instanceof PDO) return $pdo;
     $host = getenv('DB_HOST') ?: '127.0.0.1';
     $port = getenv('DB_PORT') ?: '3306';
-    $name = getenv('DB_NAME') ?: 'db_tenda_alahan_expression';
+    $name = getenv('DB_NAME') ?: 'db_tenda_alahan';
     $user = getenv('DB_USER') ?: 'root';
     $password = getenv('DB_PASSWORD') ?: '';
     $options = [
@@ -36,13 +36,15 @@ function db(): PDO
     ];
     $sslCa = trim((string)(getenv('DB_SSL_CA') ?: ''));
     $sslRequired = filter_var(getenv('DB_SSL_REQUIRED') ?: 'false', FILTER_VALIDATE_BOOLEAN);
-    if ($sslRequired && $sslCa === '') {
-        throw new RuntimeException('DB_SSL_CA wajib diisi saat DB_SSL_REQUIRED aktif.');
-    }
-    if ($sslCa !== '') {
-        if (!is_file($sslCa) || !is_readable($sslCa)) {
-            throw new RuntimeException('DB_SSL_CA harus menunjuk ke file CA yang dapat dibaca.');
+    if ($sslRequired) {
+        if ($sslCa === '' && is_file('/etc/ssl/certs/ca-certificates.crt')) {
+            $sslCa = '/etc/ssl/certs/ca-certificates.crt';
         }
+        if ($sslCa !== '' && is_file($sslCa) && is_readable($sslCa)) {
+            $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+        }
+    } elseif ($sslCa !== '' && is_file($sslCa) && is_readable($sslCa)) {
         $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
         $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
     }
