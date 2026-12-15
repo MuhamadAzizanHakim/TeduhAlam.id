@@ -2,10 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../backend/src/bootstrap.php';
 
-session_name('teduhalam_session');
-$isHttps=isset($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!==''&&strtolower((string)$_SERVER['HTTPS'])!=='off';
-session_set_cookie_params(['httponly'=>true,'secure'=>$isHttps,'samesite'=>'Strict','path'=>'/']);
-session_start();
+startAppSession('Strict');
 
 $name=basename((string)($_GET['file']??''));
 if(!preg_match('/^[a-f0-9]{40}\.(jpg|png|webp)$/',$name)) {http_response_code(404);exit;}
