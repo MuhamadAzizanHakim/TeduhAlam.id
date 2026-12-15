@@ -124,23 +124,36 @@
         <div
           class="p-6 border-b border-slate-800/80 flex items-center justify-between"
         >
-          <div class="flex items-center gap-3">
+          <a href="/" class="flex items-center gap-2.5 shrink-0">
             <div
-              class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-lg shadow-emerald-950/50"
+              class="w-10 h-10 bg-white/15 backdrop-blur-md rounded-xl flex items-center justify-center text-white shadow-md ring-1 ring-white/30 shrink-0"
             >
-              <i data-lucide="tent" class="w-5 h-5"></i>
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                  d="M12 3L2 21h20L12 3zm0 5.5L17.5 19h-11L12 8.5z"
+                />
+              </svg>
             </div>
             <div>
               <span
-                class="block text-white font-bold text-base tracking-tight leading-tight"
-                >TeduhAlam.id</span
+                class="block text-lg font-extrabold tracking-tight text-white whitespace-nowrap leading-tight"
+                >teduhalam<span class="text-[#D96B27]">.id</span></span
               >
               <span
                 class="block text-[11px] font-medium text-emerald-400 tracking-wide uppercase mt-0.5"
                 >Admin &amp; Katalog</span
               >
             </div>
-          </div>
+          </a>
           <button
             onclick="toggleSidebar(false)"
             class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"

@@ -234,13 +234,9 @@ try {
                 $stmt->execute([$email,$name,$googleId]);
             }
         } catch (PDOException $error) {
-            respond([
-                'ok' => false,
-                'stage' => 'google_callback_db',
-                'sql_state' => $error->getCode(),
-                'error_detail' => $error->getMessage(),
-                'db_name' => getenv('DB_NAME') ?: 'EMPTY',
-            ], 500);
+            if (getenv('APP_ENV') === 'development') error_log($error->__toString());
+            if((string)$error->getCode()==='23000'&&$mode==='signup')redirectToGoogleLoginError('google_account_exists',$mode,$returnPath);
+            redirectToGoogleLoginError('google_storage',$mode,$returnPath);
         }
         session_regenerate_id(true);
         $_SESSION['customer'] = ['google_sub'=>$googleId,'name'=>$name,'email'=>$email];
@@ -685,3 +681,4 @@ try {
     if (getenv('APP_ENV')==='development') error_log($e->__toString());
     respond(['error'=>'Terjadi kesalahan saat memproses permintaan.'],500);
 }
+

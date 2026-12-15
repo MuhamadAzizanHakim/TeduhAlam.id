@@ -126,14 +126,27 @@
               class="flex items-center gap-3 text-left cursor-pointer group"
             >
               <div
-                class="w-9 h-9 rounded-xl bg-[#0D9468] group-hover:bg-[#0A7A55] text-white font-extrabold text-sm flex items-center justify-center shadow-xs transition-colors shrink-0"
+                class="w-9 h-9 rounded-xl bg-[#1B4332] group-hover:bg-[#143527] text-white flex items-center justify-center shadow-md ring-1 ring-[#1B4332]/15 transition-colors shrink-0"
               >
-                <span id="store-initials">TA</span>
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2.2"
+                    d="M12 3L2 21h20L12 3zm0 5.5L17.5 19h-11L12 8.5z"
+                  />
+                </svg>
               </div>
               <div>
                 <span
-                  class="block text-sm font-extrabold text-slate-900 leading-tight"
-                  id="store-name">TeduhAlam</span
+                  class="block text-base font-extrabold tracking-tight text-[#0c2118] whitespace-nowrap leading-tight"
+                  id="store-name">teduhalam<span class="text-[#D96B27]">.id</span></span
                 >
               </div>
             </button>
@@ -259,12 +272,26 @@
               <i data-lucide="menu" class="w-5 h-5"></i>
             </button>
             <div class="flex items-center gap-2">
-              <span
-                class="w-7 h-7 rounded-lg bg-[#0D9468] text-white font-extrabold text-xs flex items-center justify-center"
-                >TA</span
+              <div
+                class="w-8 h-8 rounded-lg bg-[#1B4332] text-white flex items-center justify-center shadow-xs ring-1 ring-[#1B4332]/15 shrink-0"
               >
-              <span class="text-sm font-extrabold text-slate-900"
-                >TeduhAlam</span
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2.2"
+                    d="M12 3L2 21h20L12 3zm0 5.5L17.5 19h-11L12 8.5z"
+                  />
+                </svg>
+              </div>
+              <span class="text-base font-extrabold tracking-tight text-[#0c2118] whitespace-nowrap"
+                >teduhalam<span class="text-[#D96B27]">.id</span></span
               >
             </div>
           </div>
@@ -2427,8 +2454,6 @@
           }
           STORE_PROFILE = currentTenantId ? store : null;
           document.getElementById("store-contact-section").classList.toggle("hidden", !currentTenantId);
-          document.getElementById("store-name").textContent = "TeduhAlam";
-          document.getElementById("store-initials").textContent = "TA";
           document.getElementById("store-phone").textContent = currentTenantId ? (store.phone || "Nomor kontak belum diatur") : "";
           document.getElementById("store-whatsapp-link").href = currentTenantId && store.phone ? `https://wa.me/${normalizePhone(store.phone)}` : "#";
           renderPaymentAccounts();
