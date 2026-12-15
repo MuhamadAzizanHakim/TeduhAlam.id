@@ -330,8 +330,21 @@ try {
     }
 
     if ($method === 'GET' && $path === 'health') {
-        db()->query('SELECT 1'); respond(['ok'=>true,'database'=>'connected']);
+        try {
+            db()->query('SELECT 1');
+            respond(['ok' => true, 'database' => 'connected']);
+        } catch (Throwable $err) {
+            respond([
+                'ok' => false,
+                'error_detail' => $err->getMessage(),
+                'db_host_set' => getenv('DB_HOST') !== false && getenv('DB_HOST') !== '',
+                'db_name' => getenv('DB_NAME') ?: 'EMPTY',
+                'db_port' => getenv('DB_PORT') ?: 'EMPTY',
+                'ca_exists' => is_file('/etc/ssl/certs/ca-certificates.crt'),
+            ], 500);
+        }
     }
+
     if ($method === 'GET' && $path === 'public-catalog') {
         $pdo = db();
         $tenants = $pdo->query("SELECT a.id_admin AS id,a.nama_camp AS name,a.lokasi_camp AS location,a.no_whatsapp AS phone,a.username_instagram AS instagram,a.rekening_bank AS bank_account,(SELECT COUNT(*) FROM tenda t WHERE t.id_admin=a.id_admin AND t.is_aktif=1) AS tent_count FROM akun_admin_mitra a WHERE a.is_deleted=0 AND a.is_suspended=0 AND a.tanggal_kedaluwarsa>=CURRENT_DATE ORDER BY a.id_admin")->fetchAll();
