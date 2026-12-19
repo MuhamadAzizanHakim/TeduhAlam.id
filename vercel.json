@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "public/api/index.php",
+      "use": "vercel-php@0.7.3"
+    },
+    {
+      "src": "public/media.php",
+      "use": "vercel-php@0.7.3"
+    },
+    {
+      "src": "public/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/public/api/index.php"
+    },
+    {
+      "src": "/media\\.php(.*)",
+      "dest": "/public/media.php$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/public/$1"
+    }
+  ]
+}

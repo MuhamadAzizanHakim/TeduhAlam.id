@@ -6,6 +6,22 @@ CREATE DATABASE IF NOT EXISTS db_tenda_alahan
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE db_tenda_alahan;
 
+CREATE TABLE IF NOT EXISTS app_sessions (
+  session_id VARCHAR(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  session_data MEDIUMBLOB NOT NULL,
+  expires_at BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (session_id),
+  INDEX idx_app_sessions_expires_at (expires_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS app_media (
+  file_name VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  mime_type VARCHAR(32) NOT NULL,
+  content MEDIUMBLOB NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (file_name)
+) ENGINE=InnoDB;
+
 -- 1. Akun dan masa aktif mitra
 CREATE TABLE super_admin (
   id_super_admin INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
