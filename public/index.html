@@ -258,8 +258,8 @@
 
             <a
               href="customer-auth.html?mode=login"
-              aria-label="Masuk dengan Google untuk membuka checkout"
-              title="Masuk dengan Google untuk membuka checkout"
+              aria-label="Masuk atau daftar untuk membuka checkout"
+              title="Masuk atau daftar"
               class="relative h-11 sm:h-12 px-3 sm:px-4 bg-white hover:bg-gray-50 rounded-2xl shadow-lg flex items-center gap-2 text-gray-900 transition hover:scale-105"
             >
               <svg
@@ -339,7 +339,7 @@
               type="text"
               id="inputLokasi"
               placeholder="Contoh: Gunung Marapi, Padang"
-              class="h-[52px] w-full px-4 rounded-2xl bg-white/80 backdrop-blur-md border border-white text-sm font-medium shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-green"
+              class="w-full px-4 py-3 rounded-2xl bg-white/80 backdrop-blur-md border border-white text-sm font-medium shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-green"
             />
           </div>
           <div>
@@ -350,7 +350,7 @@
             <input
               type="date"
               id="inputTanggal"
-              class="h-[52px] w-full px-4 rounded-2xl bg-white/80 backdrop-blur-md border border-white text-sm font-medium shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-green"
+              class="w-full px-4 py-3 rounded-2xl bg-white/80 backdrop-blur-md border border-white text-sm font-medium shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-green"
             />
           </div>
           <div>
@@ -358,30 +358,19 @@
               class="block text-[11px] font-extrabold text-brand-green uppercase tracking-wider mb-1.5"
               >Kapasitas Tenda</label
             >
-            <div class="relative">
-              <select
-                id="inputKapasitas"
-                class="h-[52px] w-full appearance-none cursor-pointer rounded-2xl border border-white bg-white/80 px-4 pr-10 text-sm font-medium shadow-inner backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-brand-green"
-              >
-                <option value="all">Semua Kapasitas</option>
-                <option value="solo">1 - 2 Orang (Solo/Couple)</option>
-                <option value="keluarga">4 - 6 Orang (Keluarga/Grup)</option>
-                <option value="glamping">Paket Glamping Lengkap</option>
-              </select>
-              <svg
-                class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-green"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6" />
-              </svg>
-            </div>
+            <select
+              id="inputKapasitas"
+              class="w-full px-4 py-3 rounded-2xl bg-white/80 backdrop-blur-md border border-white text-sm font-medium shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-green"
+            >
+              <option value="all">Semua Kapasitas</option>
+              <option value="solo">1 - 2 Orang (Solo/Couple)</option>
+              <option value="keluarga">4 - 6 Orang (Keluarga/Grup)</option>
+              <option value="glamping">Paket Glamping Lengkap</option>
+            </select>
           </div>
           <button
             type="submit"
-            class="btn-glossy-orange h-[52px] w-full px-6 text-white font-bold rounded-2xl transition flex items-center justify-center gap-2"
+            class="btn-glossy-orange w-full py-3.5 px-6 text-white font-bold rounded-2xl transition flex items-center justify-center gap-2"
           >
             <svg
               class="w-5 h-5"
@@ -401,6 +390,38 @@
         </form>
       </div>
     </div>
+
+    <!-- STATISTIK SINGKAT DALAM KARTU GLOSSY -->
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-4">
+      <div
+        class="glossy-card rounded-3xl py-6 px-4 grid grid-cols-3 gap-4 text-center divide-x divide-brand-green/15"
+      >
+        <div>
+          <p class="text-2xl sm:text-3xl font-extrabold text-brand-green">
+            120+
+          </p>
+          <p class="text-xs sm:text-sm text-gray-700 font-semibold mt-1">
+            Unit Tenda & Alat
+          </p>
+        </div>
+        <div>
+          <p class="text-2xl sm:text-3xl font-extrabold text-brand-green">
+            15+
+          </p>
+          <p class="text-xs sm:text-sm text-gray-700 font-semibold mt-1">
+            Mitra Persewaan Aktif
+          </p>
+        </div>
+        <div>
+          <p class="text-2xl sm:text-3xl font-extrabold text-brand-orange">
+            4.9 / 5
+          </p>
+          <p class="text-xs sm:text-sm text-gray-700 font-semibold mt-1">
+            Rating Kepuasan Penyewa
+          </p>
+        </div>
+      </div>
+    </section>
 
     <!-- KATALOG PRODUK & TOMBOL PILIHAN KATEGORI GLOSSY -->
     <section id="katalog" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -499,7 +520,418 @@
         </div>
       </div>
 
-      <div id="gridProduk" class="px-1" aria-live="polite" aria-busy="true"></div>
+      <div id="gridProduk" class="px-1">
+        <!-- Kartu Produk 1 -->
+        <div
+          class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
+          data-kategori="keluarga"
+        >
+          <div>
+            <div class="relative h-52 bg-gray-100 overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=800&q=80"
+                onerror="
+                  this.onerror = null;
+                  this.src =
+                    'https://placehold.co/600x400/1B4332/ffffff?text=Tenda+Eiger+Guardian+4P';
+                "
+                alt="Tenda Borneo 4P"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span
+                  class="px-3 py-1 bg-brand-orange/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
+                  >Terpopuler</span
+                >
+                <span
+                  class="px-3 py-1 bg-brand-green/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
+                  >Anti Badai</span
+                >
+              </div>
+            </div>
+            <div class="p-5">
+              <div
+                class="flex items-center justify-between text-xs text-gray-600 font-semibold mb-1.5"
+              >
+                <span>👥 Kapasitas 4 Orang</span>
+                <span>💧 3000mm</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-brand-dark">
+                Tenda Eiger Guardian 4P
+              </h3>
+              <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
+                Double layer, frame alloy kokoh, tahan angin kencang pegunungan.
+              </p>
+            </div>
+          </div>
+          <div
+            class="px-5 pb-5 pt-3 border-t border-brand-green/10 flex items-center justify-between"
+          >
+            <div>
+              <span class="text-lg font-extrabold text-brand-green"
+                >Rp 45.000</span
+              >
+              <span class="text-xs text-gray-600">/ hari</span>
+            </div>
+            <button
+              onclick="bukaModalSewa('Tenda Eiger Guardian 4P', 45000)"
+              class="btn-glossy-orange px-4 py-2 text-white text-xs font-bold rounded-xl transition"
+            >
+              Detail / Sewa
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Produk 2 -->
+        <div
+          class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
+          data-kategori="solo"
+        >
+          <div>
+            <div class="relative h-52 bg-gray-100 overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=800&q=80"
+                onerror="
+                  this.onerror = null;
+                  this.src =
+                    'https://placehold.co/600x400/1B4332/ffffff?text=Naturehike+Cloud+Up+2';
+                "
+                alt="Tenda Ultralight 2P"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span
+                  class="px-3 py-1 bg-brand-green/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
+                  >Ultralight 1.8kg</span
+                >
+              </div>
+            </div>
+            <div class="p-5">
+              <div
+                class="flex items-center justify-between text-xs text-gray-600 font-semibold mb-1.5"
+              >
+                <span>👥 Kapasitas 2 Orang</span>
+                <span>💧 3000mm</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-brand-dark">
+                Naturehike Cloud Up 2
+              </h3>
+              <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
+                Ringan dibawa mendaki tektok atau camping berdua, mudah
+                dipasang.
+              </p>
+            </div>
+          </div>
+          <div
+            class="px-5 pb-5 pt-3 border-t border-brand-green/10 flex items-center justify-between"
+          >
+            <div>
+              <span class="text-lg font-extrabold text-brand-green"
+                >Rp 35.000</span
+              >
+              <span class="text-xs text-gray-600">/ hari</span>
+            </div>
+            <button
+              onclick="bukaModalSewa('Naturehike Cloud Up 2', 35000)"
+              class="btn-glossy-orange px-4 py-2 text-white text-xs font-bold rounded-xl transition"
+            >
+              Detail / Sewa
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Produk 3 -->
+        <div
+          class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
+          data-kategori="glamping"
+        >
+          <div>
+            <div class="relative h-52 bg-gray-100 overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1537225228614-56cc3556d7ed?auto=format&fit=crop&w=800&q=80"
+                onerror="
+                  this.onerror = null;
+                  this.src =
+                    'https://placehold.co/600x400/1B4332/ffffff?text=Paket+Family+Glamping';
+                "
+                alt="Paket Glamping"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span
+                  class="px-3 py-1 bg-brand-orange/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
+                  >Paket Lengkap</span
+                >
+              </div>
+            </div>
+            <div class="p-5">
+              <div
+                class="flex items-center justify-between text-xs text-gray-600 font-semibold mb-1.5"
+              >
+                <span>👥 4 - 6 Orang</span>
+                <span>✨ Full Set</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-brand-dark">
+                Paket Family Glamping
+              </h3>
+              <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
+                Tenda besar + 4 kursi lipat + meja + lampu gantung + alat masak.
+              </p>
+            </div>
+          </div>
+          <div
+            class="px-5 pb-5 pt-3 border-t border-brand-green/10 flex items-center justify-between"
+          >
+            <div>
+              <span class="text-lg font-extrabold text-brand-green"
+                >Rp 120.000</span
+              >
+              <span class="text-xs text-gray-600">/ hari</span>
+            </div>
+            <button
+              onclick="bukaModalSewa('Paket Family Glamping', 120000)"
+              class="btn-glossy-orange px-4 py-2 text-white text-xs font-bold rounded-xl transition"
+            >
+              Detail / Sewa
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Produk 4 -->
+        <div
+          class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
+          data-kategori="keluarga"
+        >
+          <div>
+            <div class="relative h-52 bg-gray-100 overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1496545672447-f699b503d270?auto=format&fit=crop&w=800&q=80"
+                onerror="
+                  this.onerror = null;
+                  this.src =
+                    'https://placehold.co/600x400/1B4332/ffffff?text=Tenda+Consina+Magnum+6P';
+                "
+                alt="Tenda Consina Magnum 6P"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span
+                  class="px-3 py-1 bg-brand-orange/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
+                  >Kapasitas Besar</span
+                >
+                <span
+                  class="px-3 py-1 bg-brand-green/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
+                  >2 Kamar</span
+                >
+              </div>
+            </div>
+            <div class="p-5">
+              <div
+                class="flex items-center justify-between text-xs text-gray-600 font-semibold mb-1.5"
+              >
+                <span>👥 Kapasitas 6 Orang</span>
+                <span>💧 3000mm</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-brand-dark">
+                Tenda Consina Magnum 6P
+              </h3>
+              <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
+                Kabin tinggi 190cm dengan sekat 2 ruang tidur dan teras luas
+                untuk rombongan.
+              </p>
+            </div>
+          </div>
+          <div
+            class="px-5 pb-5 pt-3 border-t border-brand-green/10 flex items-center justify-between"
+          >
+            <div>
+              <span class="text-lg font-extrabold text-brand-green"
+                >Rp 65.000</span
+              >
+              <span class="text-xs text-gray-600">/ hari</span>
+            </div>
+            <button
+              onclick="bukaModalSewa('Tenda Consina Magnum 6P', 65000)"
+              class="btn-glossy-orange px-4 py-2 text-white text-xs font-bold rounded-xl transition"
+            >
+              Detail / Sewa
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Produk 5 -->
+        <div
+          class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
+          data-kategori="solo"
+        >
+          <div>
+            <div class="relative h-52 bg-gray-100 overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1537905569824-f89f14cceb68?auto=format&fit=crop&w=800&q=80"
+                onerror="
+                  this.onerror = null;
+                  this.src =
+                    'https://placehold.co/600x400/1B4332/ffffff?text=Tenda+Great+Outdoor+Dome+2P';
+                "
+                alt="Tenda Great Outdoor Dome 2P"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span
+                  class="px-3 py-1 bg-brand-green/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
+                  >Ekonomis</span
+                >
+              </div>
+            </div>
+            <div class="p-5">
+              <div
+                class="flex items-center justify-between text-xs text-gray-600 font-semibold mb-1.5"
+              >
+                <span>👥 Kapasitas 2 Orang</span>
+                <span>💧 2500mm</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-brand-dark">
+                Tenda Great Outdoor Dome 2P
+              </h3>
+              <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
+                Praktis didirikan dalam 5 menit, pas untuk kemping santai akhir
+                pekan berdua.
+              </p>
+            </div>
+          </div>
+          <div
+            class="px-5 pb-5 pt-3 border-t border-brand-green/10 flex items-center justify-between"
+          >
+            <div>
+              <span class="text-lg font-extrabold text-brand-green"
+                >Rp 30.000</span
+              >
+              <span class="text-xs text-gray-600">/ hari</span>
+            </div>
+            <button
+              onclick="bukaModalSewa('Tenda Great Outdoor Dome 2P', 30000)"
+              class="btn-glossy-orange px-4 py-2 text-white text-xs font-bold rounded-xl transition"
+            >
+              Detail / Sewa
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Produk 6 -->
+        <div
+          class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
+          data-kategori="keluarga"
+        >
+          <div>
+            <div class="relative h-52 bg-gray-100 overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1517824806704-9040b037703b?auto=format&fit=crop&w=800&q=80"
+                onerror="
+                  this.onerror = null;
+                  this.src =
+                    'https://placehold.co/600x400/1B4332/ffffff?text=Tenda+Arei+Borobudur+4P';
+                "
+                alt="Tenda Arei Borobudur 4P"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span
+                  class="px-3 py-1 bg-brand-green/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
+                  >Double Layer</span
+                >
+              </div>
+            </div>
+            <div class="p-5">
+              <div
+                class="flex items-center justify-between text-xs text-gray-600 font-semibold mb-1.5"
+              >
+                <span>👥 Kapasitas 4 Orang</span>
+                <span>💧 3000mm</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-brand-dark">
+                Tenda Arei Borobudur 4P
+              </h3>
+              <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
+                Dilengkapi vestibule depan luas untuk memasak saat hujan ringan.
+              </p>
+            </div>
+          </div>
+          <div
+            class="px-5 pb-5 pt-3 border-t border-brand-green/10 flex items-center justify-between"
+          >
+            <div>
+              <span class="text-lg font-extrabold text-brand-green"
+                >Rp 50.000</span
+              >
+              <span class="text-xs text-gray-600">/ hari</span>
+            </div>
+            <button
+              onclick="bukaModalSewa('Tenda Arei Borobudur 4P', 50000)"
+              class="btn-glossy-orange px-4 py-2 text-white text-xs font-bold rounded-xl transition"
+            >
+              Detail / Sewa
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Produk 7 -->
+        <div
+          class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
+          data-kategori="glamping"
+        >
+          <div>
+            <div class="relative h-52 bg-gray-100 overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1526491109672-74740652b963?auto=format&fit=crop&w=800&q=80"
+                onerror="
+                  this.onerror = null;
+                  this.src =
+                    'https://placehold.co/600x400/1B4332/ffffff?text=Glamping+Bell+Tent+VIP';
+                "
+                alt="Paket Glamping Bell Tent VIP"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span
+                  class="px-3 py-1 bg-brand-orange/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
+                  >VIP Estetik</span
+                >
+              </div>
+            </div>
+            <div class="p-5">
+              <div
+                class="flex items-center justify-between text-xs text-gray-600 font-semibold mb-1.5"
+              >
+                <span>👥 4 - 6 Orang</span>
+                <span>⛺ Canvas Bell</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-brand-dark">
+                Paket Glamping Bell Tent VIP
+              </h3>
+              <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
+                Tenda bell kanvas estetik + kasur angin queen + lampu hangat &
+                karpet.
+              </p>
+            </div>
+          </div>
+          <div
+            class="px-5 pb-5 pt-3 border-t border-brand-green/10 flex items-center justify-between"
+          >
+            <div>
+              <span class="text-lg font-extrabold text-brand-green"
+                >Rp 165.000</span
+              >
+              <span class="text-xs text-gray-600">/ hari</span>
+            </div>
+            <button
+              onclick="bukaModalSewa('Paket Glamping Bell Tent VIP', 165000)"
+              class="btn-glossy-orange px-4 py-2 text-white text-xs font-bold rounded-xl transition"
+            >
+              Detail / Sewa
+            </button>
+          </div>
+        </div>
+      </div>
       <div id="lihat-lebih-banyak-wrap" class="hidden mt-5 text-center">
         <a
           id="lihat-lebih-banyak"
@@ -609,107 +1041,6 @@
       </div>
     </section>
 
-    <!-- SIMULATOR / KALKULATOR PAKET CAMPING GLOSSY -->
-    <section
-      id="simulator"
-      class="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8"
-    >
-      <div class="glossy-panel rounded-3xl p-6 sm:p-10">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-          <div>
-            <span
-              class="glossy-pill inline-block px-3.5 py-1 text-brand-green text-xs font-extrabold rounded-full"
-              >✨ Fitur Pintar</span
-            >
-            <h2
-              class="text-2xl sm:text-3xl font-extrabold text-brand-dark mt-3"
-            >
-              Bingung Butuh Alat Apa Saja?
-            </h2>
-            <p class="text-sm text-gray-700 mt-2">
-              Geser jumlah anggota rombongan dan lama kemping, sistem kami akan
-              menghitungkan estimasi paket paling hemat untukmu.
-            </p>
-
-            <div class="mt-6 space-y-5">
-              <div>
-                <div class="flex justify-between text-sm font-bold mb-1">
-                  <span>Jumlah Anggota Rombongan</span>
-                  <span class="text-brand-orange"
-                    ><span id="labelOrang">4</span> Orang</span
-                  >
-                </div>
-                <input
-                  type="range"
-                  id="sliderOrang"
-                  min="1"
-                  max="12"
-                  value="4"
-                  oninput="hitungPaket()"
-                  class="w-full accent-brand-orange cursor-pointer"
-                />
-              </div>
-              <div>
-                <div class="flex justify-between text-sm font-bold mb-1">
-                  <span>Durasi Kemping</span>
-                  <span class="text-brand-orange"
-                    ><span id="labelHari">2</span> Hari</span
-                  >
-                </div>
-                <input
-                  type="range"
-                  id="sliderHari"
-                  min="1"
-                  max="7"
-                  value="2"
-                  oninput="hitungPaket()"
-                  class="w-full accent-brand-orange cursor-pointer"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div
-            class="bg-white/75 backdrop-blur-md rounded-2xl p-6 border border-white shadow-sm"
-          >
-            <h3
-              class="text-xs font-extrabold uppercase tracking-wider text-gray-500"
-            >
-              Rekomendasi Sistem:
-            </h3>
-            <p
-              id="hasilRekomendasi"
-              class="text-base font-bold text-brand-dark mt-2"
-            >
-              1x Tenda Kapasitas 4P + 4x Matras + 1x Set Masak & Lampu Tenda
-            </p>
-            <div class="my-4 border-t border-gray-200/80"></div>
-            <div class="flex items-baseline justify-between">
-              <span class="text-sm text-gray-600 font-medium"
-                >Estimasi Total Biaya:</span
-              >
-              <span
-                id="hasilHargaTotal"
-                class="text-2xl sm:text-3xl font-extrabold text-brand-green"
-                >Rp 130.000</span
-              >
-            </div>
-            <p
-              id="hasilPatungan"
-              class="text-xs text-brand-orange font-bold mt-1 text-right"
-            >
-              Hanya Rp 32.500 / orang!
-            </p>
-            <button
-              onclick="sewaDariSimulator()"
-              class="mt-5 w-full py-3.5 bg-gradient-to-r from-brand-green to-brand-dark hover:opacity-95 text-white font-bold rounded-2xl shadow-lg transition"
-            >
-              Booking Paket Rekomendasi Ini
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- REKOMENDASI SPOT KEMPING POPULER -->
     <section
@@ -1198,7 +1529,7 @@
 
       function cariTenda(e) {
         e.preventDefault();
-        const kap = document.getElementById("inputKapasitas").value;
+       const select = document.getElementById('inputKapasitas');
         document
           .getElementById("katalog")
           .scrollIntoView({ behavior: "smooth" });
@@ -1209,46 +1540,93 @@
       }
 
       function hitungPaket() {
+        return;
         const orang = parseInt(document.getElementById("sliderOrang").value);
         const hari = parseInt(document.getElementById("sliderHari").value);
         document.getElementById("labelOrang").innerText = orang;
         document.getElementById("labelHari").innerText = hari;
 
-        let rekomendasi = "";
-        let hargaPerHari = 0;
+        const tents = Array.isArray(window.katalogTenda) ? window.katalogTenda : [];
+const aktif = tents
+  .filter((t) => Number(t.available_stock ?? t.stock ?? t.stok_total ?? t.stok ?? 1) > 0)
+  .sort((a, b) => Number(a.price_per_night ?? a.harga_per_malam ?? 0) - Number(b.price_per_night ?? b.harga_per_malam ?? 0));
+ 
+const tenda =
+  aktif.find((t) => {
+    const capText = String(t.capacity || t.kapasitas || '');
+    const match = capText.match(/(\d+)(?!.*\d)/);
+    return match ? Number(match[1]) >= orang : false;
+  }) || aktif[0];
 
-        if (orang <= 2) {
-          rekomendasi = `1x Tenda Ultralight 2P + ${orang}x Matras + 1x Set Kompor Mini`;
-          hargaPerHari = 45000;
-        } else if (orang <= 4) {
-          rekomendasi = `1x Tenda Guardian 4P + ${orang}x Matras + 1x Set Masak & Lampu Tenda`;
-          hargaPerHari = 65000;
-        } else if (orang <= 8) {
-          rekomendasi = `2x Tenda Guardian 4P + ${orang}x Matras + 2x Set Masak & Flysheet`;
-          hargaPerHari = 125000;
-        } else {
-          rekomendasi = `3x Tenda Kapasitas 4P + ${orang}x Matras + 2x Set Masak Besar & Lampu`;
-          hargaPerHari = 185000;
-        }
+const hargaTenda = tenda
+  ? Number(tenda.price ?? tenda.price_per_night ?? tenda.harga_per_malam ?? 0)
+  : 0;
+const addons = Array.isArray(window.addonsTenda) ? window.addonsTenda : [];
+const hargaMatras = Number(
+  addons.find((a) => /matras/i.test(a.nama_addon || a.nama || ""))?.harga || 0
+);
+const hargaPerHari = hargaTenda + hargaMatras * orang;
 
-        const total = hargaPerHari * hari;
-        const patungan = Math.round(total / orang);
+const hargaPerHariEfektif =
+  typeof hargaPerHari === "number" && hargaPerHari > 0
+    ? hargaPerHari
+    : hargaTenda + hargaMatras * orang;
+
+const total = hargaPerHariEfektif * hari;
+const patungan = Math.round(total / Math.max(1, orang));
 
         document.getElementById("hasilRekomendasi").innerText = rekomendasi;
         document.getElementById("hasilHargaTotal").innerText =
           "Rp " + total.toLocaleString("id-ID");
         document.getElementById("hasilPatungan").innerText =
           `Hanya Rp ${patungan.toLocaleString("id-ID")} / orang!`;
+   const totalEstimasi = total;
+window.paketRekomendasiAktif = {
+  tendaId: tenda?.id ?? null,
+  nama: rekomendasi,
+  hargaPerHari: hargaPerHariEfektif,
+  orang,
+  hari,
+  totalEstimasi
+};
+
+      const elTotal = document.getElementById("hasilHargaTotal");
+      if (elTotal) {
+        elTotal.textContent = `Rp ${totalEstimasi.toLocaleString("id-ID")}`;
       }
 
-      function sewaDariSimulator() {
-        const totalText = document
-          .getElementById("hasilHargaTotal")
-          .innerText.replace(/[^0-9]/g, "");
-        const hari = parseInt(document.getElementById("sliderHari").value);
-        const hargaHarian = Math.round(parseInt(totalText) / hari);
-        bukaModalSewa("Paket Custom Simulator", hargaHarian);
+      const elPerOrang =
+        document.getElementById("hasilHargaPerOrang") ||
+        document.getElementById("hasilPatungan") ||
+        document.querySelector("[data-harga-per-orang]");
+      if (elPerOrang) {
+        const perOrang = Math.round(totalEstimasi / Math.max(1, orang));
+        elPerOrang.textContent = `Hanya Rp ${perOrang.toLocaleString("id-ID")} / orang!`;
       }
+    }
+
+     function sewaDariSimulator() {
+  const hari = Math.max(1, parseInt(document.getElementById("sliderHari").value, 10) || 1);
+  const totalText = document
+    .getElementById("hasilHargaTotal")
+    .innerText.replace(/[^0-9]/g, "");
+  const totalDariDom = parseInt(totalText, 10) || 0;
+
+  const aktif = window.paketRekomendasiAktif || {};
+  const tents = Array.isArray(window.katalogTenda) ? window.katalogTenda : [];
+  const tenda = tents.find((t) => t.id === aktif.tendaId) || tents[0] || {};
+
+  const hargaHariIni = Number(
+    aktif.hargaPerHari ||
+    tenda.price ||
+    tenda.price_per_night ||
+    tenda.harga_per_malam ||
+    Math.round(totalDariDom / hari) ||
+    0
+  );
+
+  bukaModalSewa("Paket Custom Simulator", hargaHariIni);
+}
 
       function bukaModalSewa(nama, harga) {
         namaProdukAktif = nama;
@@ -1316,7 +1694,7 @@
           google_cancelled: "Anda membatalkan masuk Google. Halaman pemesanan tetap terkunci sampai proses login diselesaikan.",
           google_failed: "Masuk dengan Google gagal. Coba lagi dan selesaikan proses login.",
           google_storage: "Akun Google terverifikasi, tetapi penyimpanan profil gagal.",
-          login_required: "Masuk dengan Google terlebih dahulu untuk membuka checkout dan riwayat transaksi.",
+          login_required: "Masuk ke akun pelanggan terlebih dahulu untuk membuka checkout dan riwayat transaksi.",
         };
         if (authError) {
           showHomeAuthNotice(authMessages[authError] || "Proses masuk Google belum selesai.");
@@ -1325,13 +1703,11 @@
         try {
           const catalog = await AppAPI.request("public-catalog?limit=10");
           const availableTents = Array.isArray(catalog.tents) ? catalog.tents : [];
-          const activeTenants = Array.isArray(catalog.tenants) ? catalog.tenants : [];
-          const totalTents = activeTenants
+          const totalTents = (Array.isArray(catalog.tenants) ? catalog.tenants : [])
             .reduce((sum, tenant) => sum + Number(tenant.tentCount || 0), 0);
           const visibleTents = availableTents.slice(0, 10);
           const grid = document.getElementById("gridProduk");
           if (!grid) return;
-          grid.setAttribute("aria-busy", "false");
           const catalogHelper = document.getElementById("catalog-helper-text");
           const moreTents = document.getElementById("lihat-lebih-banyak-wrap");
           if (catalogHelper?.lastElementChild) {
@@ -1344,39 +1720,27 @@
             moreTents.classList.toggle("hidden", totalTents <= 10);
           grid.innerHTML =
             visibleTents
-              .map((tent) => {
-                const categoryText = `${tent.category || ""} ${tent.name || ""}`.toLocaleLowerCase("id-ID");
-                const capacityText = String(tent.capacity || "").toLocaleLowerCase("id-ID");
-                const catalogCategory = /glamp/.test(categoryText)
-                  ? "glamping"
-                  : /solo|ultralight/.test(categoryText) || /(?:^|\D)2(?:\D|$)/.test(capacityText)
-                    ? "solo"
-                    : "keluarga";
-                return `
-            <article class="product-card min-w-[260px] overflow-hidden rounded-2xl border border-brand-sand bg-white shadow-sm" data-kategori="${catalogCategory}">
+              .map(
+                (tent) => `
+            <article class="product-card min-w-[260px] overflow-hidden rounded-2xl border border-brand-sand bg-white shadow-sm" data-kategori="${Number(tent.capacity.includes("2")) ? "solo" : "keluarga"}">
               <img src="${escapeCatalogText(tent.image || "https://placehold.co/600x400/065f46/ffffff?text=Tenda")}" alt="${escapeCatalogText(tent.name)}" class="h-44 w-full object-cover" />
               <div class="p-4">
-                <p class="text-xs font-semibold text-brand-green">${escapeCatalogText(tent.capacity)} · Stok ${Number(tent.stock)}</p>
+                <p class="text-xs font-semibold text-brand-green">${escapeCatalogText(tent.capacity)} · Stok total ${Number(tent.stock)}</p>
+                <span class="mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${Number(tent.availableStock ?? tent.stock) > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-100 text-red-700"}">${Number(tent.availableStock ?? tent.stock) > 0 ? `Tersedia hari ini (${Number(tent.availableStock ?? tent.stock)} unit)` : "Tidak Tersedia hari ini"}</span>
                 <h3 class="mt-2 font-bold text-brand-dark">${escapeCatalogText(tent.name)}</h3>
-                ${tent.campName || tent.location ? `<p class="mt-1 text-xs text-brand-muted">${escapeCatalogText(tent.campName || "Rental Tenda")}${tent.location ? ` · ${escapeCatalogText(tent.location)}` : ""}</p>` : ""}
                 <p class="mt-1 line-clamp-2 text-xs text-brand-muted">${escapeCatalogText(tent.description)}</p>
                 <p class="mt-3 font-extrabold text-brand-green">Rp ${Number(tent.price).toLocaleString("id-ID")} <span class="text-xs font-normal">/ malam</span></p>
-                <a href="/customer-auth.html?mode=login&tenant_id=${Number(tent.tenantId)}&tent_id=${Number(tent.id)}" class="mt-3 inline-flex rounded-xl bg-brand-green px-4 py-2 text-xs font-bold text-white">Pesan unit</a>
+                <a href="/customer-auth.html?mode=login&tenant_id=${Number(tent.tenantId)}&tent_id=${Number(tent.id)}" class="mt-3 inline-flex rounded-xl bg-brand-green px-4 py-2 text-xs font-bold text-white">${Number(tent.availableStock ?? tent.stock) > 0 ? "Pesan unit" : "Cek tanggal lain"}</a>
               </div>
-            </article>`;
-              })
+            </article>`,
+              )
               .join("") ||
             '<p class="p-6 text-sm text-slate-500">Belum ada unit tersedia. Silakan cek kembali nanti.</p>';
         } catch (error) {
           const grid = document.getElementById("gridProduk");
-          if (grid) {
-            grid.setAttribute("aria-busy", "false");
+          if (grid)
             grid.innerHTML =
               '<p class="p-6 text-sm text-slate-500">Katalog belum dapat dimuat. Pastikan server dan database aktif.</p>';
-          }
-          const helper = document.getElementById("catalog-helper-text");
-          if (helper?.lastElementChild) helper.lastElementChild.textContent = "Katalog belum dapat dimuat.";
-          document.getElementById("lihat-lebih-banyak-wrap")?.classList.add("hidden");
         }
       });
     </script>
@@ -1873,6 +2237,41 @@
           true,
         );
       })();
+ async function sinkronkanFilterKapasitas() {
+  const select = document.getElementById('inputKapasitas');
+  if (!select) return;
+
+  try {
+    const res = await fetch('/api/v1/public-catalog?limit=50', {
+      credentials: 'same-origin'
+    });
+    if (!res.ok) return;
+
+    const data = await res.json();
+    const list = Array.isArray(data)
+      ? data
+      : (data.tents || data.data || data.items || []);
+
+    window.katalogTenda = list;
+    window.tenantsKatalog = data.tenants || [];
+
+   const kapasitasUnik = [...new Set(
+  list.map(t => (t.capacity || t.kapasitas || t.category || '').trim()).filter(Boolean)
+)];
+
+    if (kapasitasUnik.length > 0) {
+      select.innerHTML = '<option value="all">Semua Kapasitas</option>' +
+        kapasitasUnik.map(k => `<option value="${k}">${k}</option>`).join('');
+    }
+} catch (err) {
+    console.error('sinkronkanFilterKapasitas error:', err);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await sinkronkanFilterKapasitas();
+  if (typeof hitungPaket === 'function') hitungPaket();
+});
     </script>
   </body>
 </html>

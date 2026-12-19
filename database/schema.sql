@@ -6,14 +6,6 @@ CREATE DATABASE IF NOT EXISTS db_tenda_alahan
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE db_tenda_alahan;
 
-CREATE TABLE app_sessions (
-  session_id VARCHAR(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  session_data MEDIUMBLOB NOT NULL,
-  expires_at BIGINT UNSIGNED NOT NULL,
-  PRIMARY KEY (session_id),
-  INDEX idx_app_sessions_expires_at (expires_at)
-) ENGINE=InnoDB;
-
 -- 1. Akun dan masa aktif mitra
 CREATE TABLE super_admin (
   id_super_admin INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -166,6 +158,7 @@ CREATE TABLE akun_pelanggan_google (
   google_sub VARCHAR(255) PRIMARY KEY,
   email VARCHAR(254) NOT NULL,
   nama_lengkap VARCHAR(100) NOT NULL,
+  password_hash VARCHAR(255) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_akun_pelanggan_google_email (email)
@@ -224,13 +217,15 @@ CREATE TABLE pemesanan (
 ) ENGINE=InnoDB;
 
 CREATE TABLE detail_pemesanan_tenda (
+  id_detail_tenda BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   id_pemesanan INT UNSIGNED NOT NULL,
   id_admin INT UNSIGNED NOT NULL,
-  id_tenda INT UNSIGNED NOT NULL,
+  id_tenda INT UNSIGNED NULL,
   nama_tenda_snapshot VARCHAR(120) NOT NULL,
   qty INT UNSIGNED NOT NULL,
   harga_kontrak_malam DECIMAL(12,2) NOT NULL,
-  PRIMARY KEY (id_pemesanan, id_tenda),
+  UNIQUE KEY uq_dtenda_pesanan_tenda (id_pemesanan, id_tenda),
+  INDEX idx_dtenda_admin_pemesanan (id_admin, id_pemesanan),
   CONSTRAINT chk_qty_tenda CHECK (qty > 0),
   CONSTRAINT chk_harga_kontrak_tenda CHECK (harga_kontrak_malam >= 0),
   CONSTRAINT fk_dtenda_pemesanan_mitra FOREIGN KEY (id_admin, id_pemesanan)
@@ -287,6 +282,7 @@ INSERT INTO referensi_status_pesanan (kode_status, nama_status, menahan_stok, st
   ('menunggu_verifikasi', 'Menunggu Verifikasi', TRUE, FALSE),
   ('dikonfirmasi', 'Dikonfirmasi', TRUE, FALSE),
   ('siap_diambil', 'Siap Diambil', TRUE, FALSE),
+  ('disewakan', 'Disewakan', TRUE, FALSE),
   ('selesai', 'Selesai', FALSE, TRUE),
   ('dibatalkan', 'Dibatalkan', FALSE, TRUE);
 

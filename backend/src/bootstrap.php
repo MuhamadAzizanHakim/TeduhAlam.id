@@ -20,116 +20,13 @@ function loadEnvironment(): void
 loadEnvironment();
 date_default_timezone_set(getenv('APP_TIMEZONE') ?: 'Asia/Jakarta');
 
-final class DatabaseSessionHandler implements SessionHandlerInterface
+function db(): PDO
 {
-    private bool $transactionOpen = false;
-
-    public function __construct(private readonly PDO $pdo)
-    {
-    }
-
-    public function open(string $path, string $name): bool
-    {
-        return true;
-    }
-
-    public function close(): bool
-    {
-        if ($this->transactionOpen) {
-            $this->pdo->commit();
-            $this->transactionOpen = false;
-        }
-        return true;
-    }
-
-    public function read(string $id): string|false
-    {
-        $this->beginTransaction();
-        try {
-            $insert = $this->pdo->prepare(
-                'INSERT IGNORE INTO app_sessions (session_id, session_data, expires_at) VALUES (?, ?, ?)'
-            );
-            $insert->execute([$id, '', time() + $this->maxLifetime()]);
-            $select = $this->pdo->prepare(
-                'SELECT session_data, expires_at FROM app_sessions WHERE session_id = ? FOR UPDATE'
-            );
-            $select->execute([$id]);
-            $session = $select->fetch();
-            if (!$session || (int)$session['expires_at'] <= time()) return '';
-            return (string)$session['session_data'];
-        } catch (Throwable $error) {
-            $this->rollback();
-            throw $error;
-        }
-    }
-
-    public function write(string $id, string $data): bool
-    {
-        $this->beginTransaction();
-        try {
-            $statement = $this->pdo->prepare(
-                'INSERT INTO app_sessions (session_id, session_data, expires_at) VALUES (?, ?, ?) '
-                . 'ON DUPLICATE KEY UPDATE session_data = VALUES(session_data), expires_at = VALUES(expires_at)'
-            );
-            return $statement->execute([$id, $data, time() + $this->maxLifetime()]);
-        } catch (Throwable $error) {
-            $this->rollback();
-            throw $error;
-        }
-    }
-
-    public function destroy(string $id): bool
-    {
-        $this->beginTransaction();
-        try {
-            $statement = $this->pdo->prepare('DELETE FROM app_sessions WHERE session_id = ?');
-            return $statement->execute([$id]);
-        } catch (Throwable $error) {
-            $this->rollback();
-            throw $error;
-        }
-    }
-
-    public function gc(int $max_lifetime): int|false
-    {
-        $this->beginTransaction();
-        try {
-            $statement = $this->pdo->prepare('DELETE FROM app_sessions WHERE expires_at <= ?');
-            $statement->execute([time()]);
-            return $statement->rowCount();
-        } catch (Throwable $error) {
-            $this->rollback();
-            throw $error;
-        }
-    }
-
-    private function beginTransaction(): void
-    {
-        if (!$this->transactionOpen) {
-            $this->pdo->beginTransaction();
-            $this->transactionOpen = true;
-        }
-    }
-
-    private function rollback(): void
-    {
-        if ($this->transactionOpen && $this->pdo->inTransaction()) {
-            $this->pdo->rollBack();
-        }
-        $this->transactionOpen = false;
-    }
-
-    private function maxLifetime(): int
-    {
-        return max(1, (int)ini_get('session.gc_maxlifetime'));
-    }
-}
-
-function createDatabaseConnection(): PDO
-{
+    static $pdo = null;
+    if ($pdo instanceof PDO) return $pdo;
     $host = getenv('DB_HOST') ?: '127.0.0.1';
     $port = getenv('DB_PORT') ?: '3306';
-    $name = getenv('DB_NAME') ?: 'db_tenda_alahan';
+    $name = getenv('DB_NAME') ?: 'db_tenda_alahan_expression';
     $user = getenv('DB_USER') ?: 'root';
     $password = getenv('DB_PASSWORD') ?: '';
     $options = [
@@ -137,55 +34,21 @@ function createDatabaseConnection(): PDO
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
     ];
-    $isLocal = in_array(strtolower($host), ['127.0.0.1', 'localhost', '::1'], true);
     $sslCa = trim((string)(getenv('DB_SSL_CA') ?: ''));
-    if (!$isLocal) {
-        if ($sslCa === '' && is_file('/etc/ssl/certs/ca-certificates.crt')) {
-            $sslCa = '/etc/ssl/certs/ca-certificates.crt';
-        }
-        if ($sslCa !== '') {
-            $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
-        }
+    $sslRequired = filter_var(getenv('DB_SSL_REQUIRED') ?: 'false', FILTER_VALIDATE_BOOLEAN);
+    if ($sslRequired && $sslCa === '') {
+        throw new RuntimeException('DB_SSL_CA wajib diisi saat DB_SSL_REQUIRED aktif.');
     }
-    return new PDO("mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4", $user, $password, $options);
-}
-
-function db(): PDO
-{
-    static $pdo = null;
-    if ($pdo instanceof PDO) return $pdo;
-    $pdo = createDatabaseConnection();
+    if ($sslCa !== '') {
+        if (!is_file($sslCa) || !is_readable($sslCa)) {
+            throw new RuntimeException('DB_SSL_CA harus menunjuk ke file CA yang dapat dibaca.');
+        }
+        $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+    }
+    $pdo = new PDO("mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4", $user, $password, $options);
     return $pdo;
 }
-
-function isSecureRequest(): bool
-{
-    return getenv('VERCEL') === '1'
-        || (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== '' && strtolower((string)$_SERVER['HTTPS']) !== 'off');
-}
-
-function startAppSession(string $sameSite = 'Lax'): void
-{
-    if (session_status() === PHP_SESSION_ACTIVE) return;
-
-    $vercel = getenv('VERCEL') === '1';
-    session_name('teduhalam_session');
-    session_set_cookie_params([
-        'httponly' => true,
-        'secure' => isSecureRequest(),
-        'samesite' => $sameSite,
-        'path' => '/',
-    ]);
-
-    if ($vercel || getenv('SESSION_DRIVER') === 'database') {
-        static $handler = null;
-        $handler = new DatabaseSessionHandler(createDatabaseConnection());
-        session_set_save_handler($handler, true);
-    }
-    session_start();
-}
-
-
 
 function respond(mixed $data, int $status = 200): never
 {
@@ -246,6 +109,27 @@ function mapTent(array $row): array
     ];
 }
 
+// Tanggal checkout tidak termasuk dalam masa penggunaan unit.
+function peakReservedUnits(array $reservations, string $checkIn, string $checkOut): int
+{
+    $changes = [];
+    foreach ($reservations as $reservation) {
+        $start = max($checkIn, $reservation['tanggal_checkin']);
+        $end = min($checkOut, $reservation['tanggal_checkout']);
+        if ($start >= $end) continue;
+        $qty = (int)$reservation['qty'];
+        $changes[$start] = ($changes[$start] ?? 0) + $qty;
+        $changes[$end] = ($changes[$end] ?? 0) - $qty;
+    }
+    ksort($changes);
+    $used = $peak = 0;
+    foreach ($changes as $change) {
+        $used += $change;
+        $peak = max($peak, $used);
+    }
+    return $peak;
+}
+
 function newBooking(array $data, int $tenantId, bool $manual = false): array
 {
     $name = trim((string)($data['customer']['name'] ?? ''));
@@ -259,6 +143,9 @@ function newBooking(array $data, int $tenantId, bool $manual = false): array
         respond(['error' => 'Data pelanggan, unit, jumlah, dan tanggal sewa harus diisi dengan benar.'], 422);
     }
     $pdo = db();
+    // Setiap pembacaan stok melihat booking yang sudah selesai disimpan
+    // sebelum kunci unit yang sama diperoleh.
+    $pdo->exec('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
     $pdo->beginTransaction();
     try {
         $tenantCheck=$pdo->prepare('SELECT 1 FROM akun_admin_mitra WHERE id_admin=? AND is_deleted=0 AND is_suspended=0 AND tanggal_kedaluwarsa>=CURRENT_DATE');
@@ -268,9 +155,9 @@ function newBooking(array $data, int $tenantId, bool $manual = false): array
         $tentStmt->execute([$tentId, $tenantId]);
         $tent = $tentStmt->fetch();
         if (!$tent || $tent['status_operasional'] !== 'tersedia') throw new DomainException('Unit tenda sedang tidak tersedia.');
-        $occupiedStmt = $pdo->prepare("SELECT COALESCE(SUM(d.qty), 0) FROM detail_pemesanan_tenda d JOIN pemesanan p ON p.id_pemesanan=d.id_pemesanan JOIN referensi_status_pesanan s ON s.kode_status=p.kode_status WHERE d.id_tenda=? AND s.menahan_stok=1 AND p.tanggal_checkin < ? AND p.tanggal_checkout > ?");
+        $occupiedStmt = $pdo->prepare("SELECT p.tanggal_checkin,p.tanggal_checkout,d.qty FROM detail_pemesanan_tenda d JOIN pemesanan p ON p.id_pemesanan=d.id_pemesanan JOIN referensi_status_pesanan s ON s.kode_status=p.kode_status WHERE d.id_tenda=? AND s.menahan_stok=1 AND p.tanggal_checkin < ? AND p.tanggal_checkout > ?");
         $occupiedStmt->execute([$tentId, $checkOut, $checkIn]);
-        if ((int)$occupiedStmt->fetchColumn() + $qty > (int)$tent['stok_total']) throw new DomainException('Stok tidak cukup untuk rentang tanggal tersebut.');
+        if (peakReservedUnits($occupiedStmt->fetchAll(), $checkIn, $checkOut) + $qty > (int)$tent['stok_total']) throw new DomainException('Stok tidak cukup untuk rentang tanggal tersebut.');
 
         $optionId = (int)($data['pickup_option_id'] ?? 0);
         if ($optionId < 1) {
@@ -295,9 +182,9 @@ function newBooking(array $data, int $tenantId, bool $manual = false): array
             $stmt->execute([$addonId, $tenantId]);
             $row = $stmt->fetch();
             if (!$row) throw new DomainException('Add-on tidak ditemukan.');
-            $addonOccupied=$pdo->prepare("SELECT COALESCE(SUM(d.qty),0) FROM detail_pemesanan_addon d JOIN pemesanan p ON p.id_pemesanan=d.id_pemesanan JOIN referensi_status_pesanan s ON s.kode_status=p.kode_status WHERE d.id_addon=? AND s.menahan_stok=1 AND p.tanggal_checkin < ? AND p.tanggal_checkout > ?");
+            $addonOccupied=$pdo->prepare("SELECT p.tanggal_checkin,p.tanggal_checkout,d.qty FROM detail_pemesanan_addon d JOIN pemesanan p ON p.id_pemesanan=d.id_pemesanan JOIN referensi_status_pesanan s ON s.kode_status=p.kode_status WHERE d.id_addon=? AND s.menahan_stok=1 AND p.tanggal_checkin < ? AND p.tanggal_checkout > ?");
             $addonOccupied->execute([$addonId,$checkOut,$checkIn]);
-            if((int)$addonOccupied->fetchColumn()+$addonQty>(int)$row['stok_total']) throw new DomainException('Stok add-on tidak cukup untuk tanggal tersebut.');
+            if(peakReservedUnits($addonOccupied->fetchAll(), $checkIn, $checkOut)+$addonQty>(int)$row['stok_total']) throw new DomainException('Stok add-on tidak cukup untuk tanggal tersebut.');
             $addonRows[] = [$row, $addonQty];
             $addonNightly += (float)$row['harga_per_malam'] * $addonQty;
         }
