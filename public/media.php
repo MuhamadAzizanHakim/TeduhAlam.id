@@ -2,10 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../backend/src/bootstrap.php';
 
-session_name('teduhalam_session');
-$isHttps=isset($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!==''&&strtolower((string)$_SERVER['HTTPS'])!=='off';
-session_set_cookie_params(['httponly'=>true,'secure'=>$isHttps,'samesite'=>'Strict','path'=>'/']);
-session_start();
+startAppSession('Strict');
 
 $name=basename((string)($_GET['file']??''));
 if(!preg_match('/^[a-f0-9]{40}\.(jpg|png|webp)$/',$name)) {http_response_code(404);exit;}
@@ -21,7 +18,39 @@ if(!$isPublic) {
     $private->execute([$url,(int)$user['id']]);
     if(!$private->fetchColumn()) {http_response_code(404);exit;}
 }
+
+$serveBytes = static function (string $mime, string $bytes) use ($isPublic): never {
+    header('Content-Type: '.$mime);
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: '.($isPublic?'public, max-age=86400':'private, no-store'));
+    echo $bytes;
+    exit;
+};
+
+if (useDatabaseMedia()) {
+    $media=$pdo->prepare('SELECT mime_type, content FROM app_media WHERE file_name=? LIMIT 1');
+    $media->execute([$name]);
+    $row=$media->fetch();
+    if($row) $serveBytes((string)$row['mime_type'], (string)$row['content']);
+}
+
 $path=PROJECT_ROOT.'storage/uploads/'.$name;
-if(!is_file($path)){http_response_code(404);exit;}
-$type=match(pathinfo($path,PATHINFO_EXTENSION)){'jpg'=>'image/jpeg','png'=>'image/png',default=>'image/webp'};
-header('Content-Type: '.$type);header('X-Content-Type-Options: nosniff');header('Cache-Control: '.($isPublic?'public, max-age=86400':'private, no-store'));readfile($path);
+if(is_file($path)){
+    $type=match(pathinfo($path,PATHINFO_EXTENSION)){'jpg'=>'image/jpeg','png'=>'image/png',default=>'image/webp'};
+    header('Content-Type: '.$type);
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: '.($isPublic?'public, max-age=86400':'private, no-store'));
+    readfile($path);
+    exit;
+}
+
+if (!useDatabaseMedia()) {
+    try {
+        $media=$pdo->prepare('SELECT mime_type, content FROM app_media WHERE file_name=? LIMIT 1');
+        $media->execute([$name]);
+        $row=$media->fetch();
+        if($row) $serveBytes((string)$row['mime_type'], (string)$row['content']);
+    } catch (Throwable $ignore) {}
+}
+
+http_response_code(404);

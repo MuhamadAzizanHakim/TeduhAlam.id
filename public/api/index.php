@@ -2,10 +2,8 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../backend/src/bootstrap.php';
 
-session_name('teduhalam_session');
-$isHttps=isset($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!==''&&strtolower((string)$_SERVER['HTTPS'])!=='off';
-session_set_cookie_params(['httponly'=>true,'secure'=>$isHttps,'samesite'=>'Lax','path'=>'/']);
-session_start();
+$isHttps = isSecureRequest();
+startAppSession('Lax');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 
@@ -100,11 +98,17 @@ function redirectToGoogleLoginError(string $code, string $mode = 'login', string
     } elseif ($returnPath === '/booking.html?view=riwayat') {
         $query['view']='riwayat';
     }
-    $baseUrl = rtrim((string)(getenv('APP_BASE_URL') ?: 'http://localhost:8000'), '/');
+    $configuredBase = trim((string)(getenv('APP_BASE_URL') ?: ''));
+    if ($configuredBase !== '') {
+        $baseUrl = rtrim($configuredBase, '/');
+    } else {
+        $host = trim((string)($_SERVER['HTTP_HOST'] ?? 'localhost:8000'));
+        $baseUrl = (isSecureRequest() ? 'https://' : 'http://') . $host;
+    }
     $authUrl = $baseUrl . '/customer-auth.html?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
     header('Location: ' . $authUrl, true, 302);
     exit;
-    }
+}
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 $segments = array_values(array_filter(explode('/', trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/'))));
@@ -622,8 +626,7 @@ try {
         } catch(Throwable $error) {
             if($pdo->inTransaction()) $pdo->rollBack();
             foreach($images as $storedImage){
-                parse_str((string)parse_url($storedImage,PHP_URL_QUERY),$query);
-                if(!empty($query['file']))@unlink(PROJECT_ROOT.'storage/uploads/'.basename((string)$query['file']));
+                try { deleteStoredImage($storedImage); } catch(Throwable $ignore) {}
             }
             throw $error;
         }
@@ -666,8 +669,7 @@ try {
                     $used=$pdo->prepare('SELECT 1 FROM tenda WHERE gambar_utama_url=? UNION ALL SELECT 1 FROM galeri_tenda WHERE url_foto=? UNION ALL SELECT 1 FROM pembayaran WHERE bukti_transfer_url=? LIMIT 1');
                     $used->execute([$url,$url,$url]);
                     if($used->fetchColumn())continue;
-                    $file=PROJECT_ROOT.'storage/uploads/'.$match[1];
-                    if(is_file($file)&&!@unlink($file))$cleanupFailed=true;
+                    if(!deleteStoredImage((string)$url))$cleanupFailed=true;
                 } catch(Throwable $error) {$cleanupFailed=true;}
             }
             respond(['ok'=>true,'imageCleanupFailed'=>$cleanupFailed]);

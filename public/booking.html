@@ -2318,15 +2318,32 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const reader = new FileReader();
         reader.onload = (ev) => {
-          appState.receiptDataUrl = ev.target.result;
-          appState.receiptFileName = file.name;
-          document.getElementById("form-proof-label").textContent = file.name;
-          document.getElementById("form-proof-img").src =
-            appState.receiptDataUrl;
-          document.getElementById("form-proof-name").textContent = file.name;
-          document
-            .getElementById("form-proof-preview")
-            .classList.remove("hidden");
+          const rawDataUrl = ev.target.result;
+          const applyPreview = (dataUrl) => {
+            appState.receiptDataUrl = dataUrl;
+            appState.receiptFileName = file.name;
+            document.getElementById("form-proof-label").textContent = file.name;
+            document.getElementById("form-proof-img").src = appState.receiptDataUrl;
+            document.getElementById("form-proof-name").textContent = file.name;
+            document.getElementById("form-proof-preview").classList.remove("hidden");
+          };
+          if (file.size <= 350 * 1024) {
+            applyPreview(rawDataUrl);
+            return;
+          }
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1400;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            const compressed = canvas.toDataURL("image/jpeg", 0.82);
+            applyPreview(compressed.length < rawDataUrl.length ? compressed : rawDataUrl);
+          };
+          img.onerror = () => applyPreview(rawDataUrl);
+          img.src = rawDataUrl;
         };
         reader.readAsDataURL(file);
       }

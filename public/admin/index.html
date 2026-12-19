@@ -1891,18 +1891,39 @@
         `;
       }
 
+      async function readCompressedImageDataUrl(file, maxDimension = 1280, quality = 0.82) {
+        const rawDataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error(`Foto ${file.name} gagal dibaca.`));
+          reader.readAsDataURL(file);
+        });
+        if (file.size <= 350 * 1024) return rawDataUrl;
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxDimension / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            const compressed = canvas.toDataURL("image/jpeg", quality);
+            resolve(compressed.length < rawDataUrl.length ? compressed : rawDataUrl);
+          };
+          img.onerror = () => resolve(rawDataUrl);
+          img.src = rawDataUrl;
+        });
+      }
+
       async function handleAddTent(e) {
         e.preventDefault();
         if (!selectedTentImages.length) {
           showToast("Foto tenda wajib dipilih", "Pilih minimal satu foto JPG, PNG, atau WebP.", "error");
           return;
         }
-        const imagesDataUrls = await Promise.all(selectedTentImages.map(({ file }) => new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => reject(new Error(`Foto ${file.name} gagal dibaca.`));
-          reader.readAsDataURL(file);
-        }))).catch((error) => {
+        const imagesDataUrls = await Promise.all(
+          selectedTentImages.map(({ file }) => readCompressedImageDataUrl(file))
+        ).catch((error) => {
           showToast("Foto gagal dibaca", error.message, "error");
           return null;
         });

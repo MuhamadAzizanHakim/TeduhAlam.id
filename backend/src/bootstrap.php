@@ -20,22 +20,136 @@ function loadEnvironment(): void
 loadEnvironment();
 date_default_timezone_set(getenv('APP_TIMEZONE') ?: 'Asia/Jakarta');
 
-function db(): PDO
+final class DatabaseSessionHandler implements SessionHandlerInterface
 {
-    static $pdo = null;
-    if ($pdo instanceof PDO) return $pdo;
-    $host = getenv('DB_HOST') ?: '127.0.0.1';
-    $port = getenv('DB_PORT') ?: '3306';
-    $name = getenv('DB_NAME') ?: 'db_tenda_alahan_expression';
-    $user = getenv('DB_USER') ?: 'root';
-    $password = getenv('DB_PASSWORD') ?: '';
+    private bool $transactionOpen = false;
+
+    public function __construct(private readonly PDO $pdo)
+    {
+    }
+
+    public function open(string $path, string $name): bool
+    {
+        return true;
+    }
+
+    public function close(): bool
+    {
+        if ($this->transactionOpen) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->commit();
+            }
+            $this->transactionOpen = false;
+        }
+        return true;
+    }
+
+    public function read(string $id): string|false
+    {
+        $this->beginTransaction();
+        try {
+            $insert = $this->pdo->prepare(
+                'INSERT IGNORE INTO app_sessions (session_id, session_data, expires_at) VALUES (?, ?, ?)'
+            );
+            $insert->execute([$id, '', time() + $this->maxLifetime()]);
+            $select = $this->pdo->prepare(
+                'SELECT session_data, expires_at FROM app_sessions WHERE session_id = ? FOR UPDATE'
+            );
+            $select->execute([$id]);
+            $session = $select->fetch();
+            if (!$session || (int)$session['expires_at'] <= time()) return '';
+            return (string)$session['session_data'];
+        } catch (Throwable $error) {
+            $this->rollback();
+            throw $error;
+        }
+    }
+
+    public function write(string $id, string $data): bool
+    {
+        $this->beginTransaction();
+        try {
+            $statement = $this->pdo->prepare(
+                'INSERT INTO app_sessions (session_id, session_data, expires_at) VALUES (?, ?, ?) '
+                . 'ON DUPLICATE KEY UPDATE session_data = VALUES(session_data), expires_at = VALUES(expires_at)'
+            );
+            return $statement->execute([$id, $data, time() + $this->maxLifetime()]);
+        } catch (Throwable $error) {
+            $this->rollback();
+            throw $error;
+        }
+    }
+
+    public function destroy(string $id): bool
+    {
+        $this->beginTransaction();
+        try {
+            $statement = $this->pdo->prepare('DELETE FROM app_sessions WHERE session_id = ?');
+            return $statement->execute([$id]);
+        } catch (Throwable $error) {
+            $this->rollback();
+            throw $error;
+        }
+    }
+
+    public function gc(int $max_lifetime): int|false
+    {
+        $this->beginTransaction();
+        try {
+            $statement = $this->pdo->prepare('DELETE FROM app_sessions WHERE expires_at <= ?');
+            $statement->execute([time()]);
+            return $statement->rowCount();
+        } catch (Throwable $error) {
+            $this->rollback();
+            throw $error;
+        }
+    }
+
+    private function beginTransaction(): void
+    {
+        if (!$this->transactionOpen) {
+            $this->pdo->beginTransaction();
+            $this->transactionOpen = true;
+        }
+    }
+
+    private function rollback(): void
+    {
+        if ($this->transactionOpen && $this->pdo->inTransaction()) {
+            $this->pdo->rollBack();
+        }
+        $this->transactionOpen = false;
+    }
+
+    private function maxLifetime(): int
+    {
+        return max(1, (int)ini_get('session.gc_maxlifetime'));
+    }
+}
+
+function createDatabaseConnection(): PDO
+{
+    $host = trim((string)(getenv('DB_HOST') ?: '127.0.0.1'));
+    $port = trim((string)(getenv('DB_PORT') ?: '3306'));
+    $name = trim((string)(getenv('DB_NAME') ?: getenv('DB_DATABASE') ?: 'db_tenda_alahan'));
+    $user = trim((string)(getenv('DB_USER') ?: getenv('DB_USERNAME') ?: 'root'));
+    $password = (string)(getenv('DB_PASSWORD') ?: '');
     $options = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
     ];
+    $isLocal = in_array(strtolower($host), ['127.0.0.1', 'localhost', '::1'], true);
     $sslCa = trim((string)(getenv('DB_SSL_CA') ?: ''));
     $sslRequired = filter_var(getenv('DB_SSL_REQUIRED') ?: 'false', FILTER_VALIDATE_BOOLEAN);
+    if ($sslCa === '' && (!$isLocal || $sslRequired)) {
+        foreach (['/etc/ssl/certs/ca-certificates.crt', '/etc/ssl/cert.pem'] as $candidate) {
+            if (is_file($candidate) && is_readable($candidate)) {
+                $sslCa = $candidate;
+                break;
+            }
+        }
+    }
     if ($sslRequired && $sslCa === '') {
         throw new RuntimeException('DB_SSL_CA wajib diisi saat DB_SSL_REQUIRED aktif.');
     }
@@ -46,8 +160,62 @@ function db(): PDO
         $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
         $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
     }
-    $pdo = new PDO("mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4", $user, $password, $options);
+    return new PDO("mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4", $user, $password, $options);
+}
+
+function db(): PDO
+{
+    static $pdo = null;
+    if ($pdo instanceof PDO) return $pdo;
+    $pdo = createDatabaseConnection();
     return $pdo;
+}
+
+function isSecureRequest(): bool
+{
+    $forwardedProto = strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+    if ($forwardedProto === 'https' || getenv('VERCEL') === '1') return true;
+    return isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== '' && strtolower((string)$_SERVER['HTTPS']) !== 'off';
+}
+
+function startAppSession(string $sameSite = 'Lax'): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) return;
+
+    $vercel = getenv('VERCEL') === '1';
+    session_name('teduhalam_session');
+    session_set_cookie_params([
+        'httponly' => true,
+        'secure' => isSecureRequest(),
+        'samesite' => $sameSite,
+        'path' => '/',
+    ]);
+
+    if ($vercel || getenv('SESSION_DRIVER') === 'database') {
+        static $handler = null;
+        $handler = new DatabaseSessionHandler(createDatabaseConnection());
+        session_set_save_handler($handler, true);
+    }
+    session_start();
+}
+
+function useDatabaseMedia(): bool
+{
+    return getenv('VERCEL') === '1' || getenv('MEDIA_DRIVER') === 'database';
+}
+
+function deleteStoredImage(string $url): bool
+{
+    if (!preg_match('#^/media\.php\?file=([a-f0-9]{40}\.(?:jpg|png|webp))$#D', $url, $match)) {
+        return true;
+    }
+    $name = $match[1];
+    if (useDatabaseMedia()) {
+        db()->prepare('DELETE FROM app_media WHERE file_name = ?')->execute([$name]);
+        return true;
+    }
+    $file = PROJECT_ROOT . 'storage/uploads/' . $name;
+    return !is_file($file) || @unlink($file);
 }
 
 function respond(mixed $data, int $status = 200): never
@@ -93,7 +261,13 @@ function storeImage(?string $dataUrl): ?string
         respond(['error' => 'Gambar tidak valid atau ukurannya melebihi 4 MB.'], 422);
     }
     $extension = $m[1] === 'jpeg' ? 'jpg' : $m[1];
+    $mime = $m[1] === 'jpeg' ? 'image/jpeg' : ('image/' . $m[1]);
     $name = bin2hex(random_bytes(20)) . '.' . $extension;
+    if (useDatabaseMedia()) {
+        $stmt = db()->prepare('INSERT INTO app_media (file_name, mime_type, content) VALUES (?, ?, ?)');
+        $stmt->execute([$name, $mime, $bytes]);
+        return '/media.php?file=' . rawurlencode($name);
+    }
     $path = PROJECT_ROOT . 'storage/uploads/' . $name;
     if (file_put_contents($path, $bytes, LOCK_EX) === false) respond(['error' => 'Gambar gagal disimpan.'], 500);
     return '/media.php?file=' . rawurlencode($name);
