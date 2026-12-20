@@ -23,9 +23,28 @@ date_default_timezone_set(getenv('APP_TIMEZONE') ?: 'Asia/Jakarta');
 final class DatabaseSessionHandler implements SessionHandlerInterface
 {
     private bool $transactionOpen = false;
+    private static ?array $columns = null;
 
     public function __construct(private readonly PDO $pdo)
     {
+    }
+
+    private function columns(): array
+    {
+        if (self::$columns !== null) return self::$columns;
+        $stmt = $this->pdo->query('SHOW COLUMNS FROM app_sessions');
+        $fields = array_map(
+            static fn(array $row): string => (string)($row['Field'] ?? ''),
+            $stmt ? $stmt->fetchAll() : []
+        );
+        if (in_array('session_id', $fields, true) && in_array('session_data', $fields, true)) {
+            self::$columns = ['id' => 'session_id', 'data' => 'session_data'];
+        } elseif (in_array('id', $fields, true) && in_array('data', $fields, true)) {
+            self::$columns = ['id' => 'id', 'data' => 'data'];
+        } else {
+            throw new RuntimeException('Struktur tabel app_sessions tidak dikenali.');
+        }
+        return self::$columns;
     }
 
     public function open(string $path, string $name): bool
@@ -46,14 +65,17 @@ final class DatabaseSessionHandler implements SessionHandlerInterface
 
     public function read(string $id): string|false
     {
+        $cols = $this->columns();
+        $idCol = $cols['id'];
+        $dataCol = $cols['data'];
         $this->beginTransaction();
         try {
             $insert = $this->pdo->prepare(
-                'INSERT IGNORE INTO app_sessions (session_id, session_data, expires_at) VALUES (?, ?, ?)'
+                "INSERT IGNORE INTO app_sessions (`$idCol`, `$dataCol`, `expires_at`) VALUES (?, ?, ?)"
             );
             $insert->execute([$id, '', time() + $this->maxLifetime()]);
             $select = $this->pdo->prepare(
-                'SELECT session_data, expires_at FROM app_sessions WHERE session_id = ? FOR UPDATE'
+                "SELECT `$dataCol` AS session_data, `expires_at` FROM app_sessions WHERE `$idCol` = ? FOR UPDATE"
             );
             $select->execute([$id]);
             $session = $select->fetch();
@@ -67,11 +89,14 @@ final class DatabaseSessionHandler implements SessionHandlerInterface
 
     public function write(string $id, string $data): bool
     {
+        $cols = $this->columns();
+        $idCol = $cols['id'];
+        $dataCol = $cols['data'];
         $this->beginTransaction();
         try {
             $statement = $this->pdo->prepare(
-                'INSERT INTO app_sessions (session_id, session_data, expires_at) VALUES (?, ?, ?) '
-                . 'ON DUPLICATE KEY UPDATE session_data = VALUES(session_data), expires_at = VALUES(expires_at)'
+                "INSERT INTO app_sessions (`$idCol`, `$dataCol`, `expires_at`) VALUES (?, ?, ?) "
+                . "ON DUPLICATE KEY UPDATE `$dataCol` = VALUES(`$dataCol`), `expires_at` = VALUES(`expires_at`)"
             );
             return $statement->execute([$id, $data, time() + $this->maxLifetime()]);
         } catch (Throwable $error) {
@@ -82,9 +107,11 @@ final class DatabaseSessionHandler implements SessionHandlerInterface
 
     public function destroy(string $id): bool
     {
+        $cols = $this->columns();
+        $idCol = $cols['id'];
         $this->beginTransaction();
         try {
-            $statement = $this->pdo->prepare('DELETE FROM app_sessions WHERE session_id = ?');
+            $statement = $this->pdo->prepare("DELETE FROM app_sessions WHERE `$idCol` = ?");
             return $statement->execute([$id]);
         } catch (Throwable $error) {
             $this->rollback();
@@ -96,7 +123,7 @@ final class DatabaseSessionHandler implements SessionHandlerInterface
     {
         $this->beginTransaction();
         try {
-            $statement = $this->pdo->prepare('DELETE FROM app_sessions WHERE expires_at <= ?');
+            $statement = $this->pdo->prepare('DELETE FROM app_sessions WHERE `expires_at` <= ?');
             $statement->execute([time()]);
             return $statement->rowCount();
         } catch (Throwable $error) {
