@@ -33,6 +33,11 @@
       };
     </script>
     <style>
+      html,
+      body {
+        overscroll-behavior-y: contain;
+      }
+
       body {
         color: #0c2118;
         background-image:
@@ -190,7 +195,7 @@
     <!-- NAVBAR MINIMALIS -->
     <header
       id="mainNavbar"
-      class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 bg-transparent"
+      class="fixed top-0 left-0 right-0 z-40 bg-[#0a233d]/95 shadow-md"
     >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-20 gap-4">
@@ -643,7 +648,7 @@
           >Inspirasi Perjalanan</span
         >
         <h2 class="text-3xl sm:text-4xl font-extrabold text-brand-dark mt-1">
-          Spot Kemping Populer Sumatera Barat
+          Inspirasi Spot Kemping
         </h2>
       </div>
 
@@ -653,7 +658,7 @@
         >
           <img
             src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80"
-            alt="Gunung Marapi"
+            alt="Pemandangan pegunungan dan hutan pinus"
             class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
           />
           <div
@@ -662,11 +667,11 @@
           <div class="absolute bottom-5 left-5 right-5 text-white">
             <span
               class="glossy-dark px-3 py-1 text-xs font-semibold rounded-xl inline-block"
-              >🌡️ Suhu 12°C - 16°C</span
+              >Area pegunungan</span
             >
-            <h3 class="text-xl font-bold mt-2.5">Cadas Gunung Marapi</h3>
+            <h3 class="text-xl font-bold mt-2.5">Kemping Pegunungan</h3>
             <p class="text-xs text-gray-200 mt-1">
-              Wajib tenda double-layer frame alloy & sleeping bag tebal.
+              Siapkan tenda berlapis dan sleeping bag untuk udara dingin.
             </p>
           </div>
         </div>
@@ -676,7 +681,7 @@
         >
           <img
             src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80"
-            alt="Lembah Harau"
+            alt="Danau dengan latar pegunungan"
             class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
           />
           <div
@@ -685,11 +690,11 @@
           <div class="absolute bottom-5 left-5 right-5 text-white">
             <span
               class="glossy-dark px-3 py-1 text-xs font-semibold rounded-xl inline-block"
-              >🌡️ Suhu 20°C - 24°C</span
+              >Area danau</span
             >
-            <h3 class="text-xl font-bold mt-2.5">Lembah Harau Camp Ground</h3>
+            <h3 class="text-xl font-bold mt-2.5">Kemping Tepi Danau</h3>
             <p class="text-xs text-gray-200 mt-1">
-              Cocok untuk Paket Family Glamping & kemping santai.
+              Nikmati suasana danau untuk kemping santai bersama keluarga.
             </p>
           </div>
         </div>
@@ -699,7 +704,7 @@
         >
           <img
             src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80"
-            alt="Pantai Carocok & Pulau"
+            alt="Pantai berpasir saat matahari terbenam"
             class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
           />
           <div
@@ -708,11 +713,11 @@
           <div class="absolute bottom-5 left-5 right-5 text-white">
             <span
               class="glossy-dark px-3 py-1 text-xs font-semibold rounded-xl inline-block"
-              >🌡️ Suhu 25°C - 29°C</span
+              >Area pantai</span
             >
-            <h3 class="text-xl font-bold mt-2.5">Pantai Air Manis & Mandeh</h3>
+            <h3 class="text-xl font-bold mt-2.5">Kemping Pesisir</h3>
             <p class="text-xs text-gray-200 mt-1">
-              Rekomendasi tenda sirkulasi udara lebar + flysheet & kursi lipat.
+              Gunakan tenda dengan ventilasi baik, flysheet, dan kursi lipat.
             </p>
           </div>
         </div>
@@ -1073,22 +1078,6 @@
       let hargaSatuanAktif = 0;
       let namaProdukAktif = "";
       let jumlahKeranjang = 0;
-
-      window.addEventListener("scroll", () => {
-        const nav = document.getElementById("mainNavbar");
-        if (!nav) return;
-        if (window.scrollY > 40) {
-          nav.classList.add("bg-[#0a233d]/90", "backdrop-blur-md", "shadow-md");
-          nav.classList.remove("bg-transparent");
-        } else {
-          nav.classList.remove(
-            "bg-[#0a233d]/90",
-            "backdrop-blur-md",
-            "shadow-md",
-          );
-          nav.classList.add("bg-transparent");
-        }
-      });
 
       function geserKatalog(arah) {
         const grid = document.getElementById("gridProduk");
