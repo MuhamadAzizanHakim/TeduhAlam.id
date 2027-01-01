@@ -34,7 +34,7 @@ public/       Halaman pelanggan dan admin, aset, serta entry point API
 backend/      Bootstrap aplikasi, router lokal, dan skrip setup
 database/     Skema SQL dan diagram relasi
 storage/      Penyimpanan berkas unggahan
-docs/         Dokumentasi deployment
+docs/         Dokumentasi arsitektur dan arsip prototipe
 ```
 
 ## Gambaran arsitektur
@@ -42,3 +42,5 @@ docs/         Dokumentasi deployment
 Antarmuka HTML, CSS, dan JavaScript mengirim permintaan ke API PHP. API memproses data katalog, pemesanan, pembayaran, dan akun, lalu menyimpan atau mengambil data dari MySQL.
 
 Pelanggan menggunakan halaman katalog dan pemesanan. Mitra menggunakan dashboard untuk mengelola data rental, sedangkan super admin mengelola akun mitra.
+
+Detail alur data dan model database tersedia di [dokumentasi arsitektur](docs/ARCHITECTURE.md).

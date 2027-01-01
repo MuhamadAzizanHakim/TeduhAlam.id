@@ -1,1 +1,9 @@
-Prototipe visual dan aset JavaScript/CSS yang tidak dipakai oleh aplikasi aktif disimpan di folder ini. Berkas-berkas tersebut hanya arsip rancangan; data aktif dibaca dan ditulis melalui API ke MySQL.
+# Arsip prototipe
+
+Folder ini menyimpan rancangan awal tampilan TeduhAlam sebagai referensi pengembangan antarmuka.
+
+- Gambar JPEG memperlihatkan contoh rancangan visual.
+- Berkas CSS memuat gaya untuk rancangan halaman katalog dan dashboard.
+- Berkas JavaScript memuat rancangan interaksi katalog dan dashboard.
+
+Halaman aktif berada di [public](../../public/). Alur data aplikasi aktif dijelaskan dalam [dokumentasi arsitektur](../ARCHITECTURE.md).
