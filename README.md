@@ -1,33 +1,44 @@
 # TeduhAlam
 
-TeduhAlam adalah aplikasi penyewaan perlengkapan camping dengan katalog pelanggan, pemesanan, dashboard mitra, dan pengelolaan akun mitra.
+TeduhAlam adalah aplikasi penyewaan perlengkapan camping yang menghubungkan pelanggan dengan mitra rental. Pelanggan dapat menjelajahi katalog dan memesan perlengkapan, sementara mitra mengelola katalog, pesanan, dan pembayaran melalui dashboard.
 
-[Demo TeduhAlam](https://teduh-alam-id.vercel.app)
+[Demo aplikasi](https://teduh-alam-id.vercel.app)
 
-## Alur penggunaan
+## Alur aplikasi
 
-1. Pelanggan melihat katalog, memilih perlengkapan dan tanggal sewa, lalu masuk dengan akun Google untuk melanjutkan pemesanan.
-2. Sistem memeriksa ketersediaan pada rentang tanggal sewa dan mencatat pesanan beserta data pembayaran.
-3. Mitra mengelola katalog serta memeriksa pesanan dan pembayaran melalui dashboard.
-4. Super admin mengelola akun mitra, termasuk status dan perpanjangan akun.
+1. **Pelanggan** melihat katalog, memilih perlengkapan dan tanggal sewa, lalu dapat masuk menggunakan akun Google untuk melanjutkan pemesanan.
+2. **Sistem** memeriksa ketersediaan berdasarkan tanggal dan menyimpan pesanan beserta detail pembayaran ke database.
+3. **Mitra** mengelola katalog dan memeriksa pesanan serta pembayaran melalui dashboard.
+4. **Super admin** mengelola akun mitra, termasuk status dan perpanjangan akun.
 
 ## Akun demo
 
-| Peran | Halaman masuk | Username | Password |
-| --- | --- | --- | --- |
+Domain utama [TeduhAlam](https://teduh-alam-id.vercel.app).
+
+| Peran       | Halaman masuk                                                          | Username               | Password              |
+| ----------- | ---------------------------------------------------------------------- | ---------------------- | --------------------- |
 | Super admin | [Super Admin](https://teduh-alam-id.vercel.app/admin/super-admin.html) | `superadmin@gmail.com` | `sahabatselamanya123` |
-| Admin mitra | [Login Mitra](https://teduh-alam-id.vercel.app/admin/login.html) | `hakim` | `hakim123456789` |
+| Admin mitra | [Login Mitra](https://teduh-alam-id.vercel.app/admin/login.html)       | `hakim`                | `hakim123456789`      |
 
-## Arsitektur dan teknologi
+## Teknologi
 
-Antarmuka HTML, CSS, dan JavaScript berkomunikasi dengan API PHP. API menangani logika pemesanan, katalog, pembayaran, dan akun menggunakan MySQL sebagai penyimpanan data. Google OAuth digunakan untuk login pelanggan.
+- HTML, CSS, dan JavaScript untuk antarmuka pengguna.
+- PHP untuk API dan pemrosesan logika aplikasi.
+- Google OAuth untuk login pelanggan menggunakan akun Google.
+- MySQL untuk menyimpan akun, katalog, pesanan, dan pembayaran.
 
 ## Struktur proyek
 
 ```text
-public/       Halaman pelanggan dan admin, aset, serta API
+public/       Halaman pelanggan dan admin, aset, serta entry point API
 backend/      Bootstrap aplikasi, router lokal, dan skrip setup
 database/     Skema SQL dan diagram relasi
 storage/      Penyimpanan berkas unggahan
 docs/         Dokumentasi deployment
 ```
+
+## Gambaran arsitektur
+
+Antarmuka HTML, CSS, dan JavaScript mengirim permintaan ke API PHP. API memproses data katalog, pemesanan, pembayaran, dan akun, lalu menyimpan atau mengambil data dari MySQL.
+
+Pelanggan menggunakan halaman katalog dan pemesanan. Mitra menggunakan dashboard untuk mengelola data rental, sedangkan super admin mengelola akun mitra.
