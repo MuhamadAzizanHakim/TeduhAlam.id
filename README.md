@@ -17,7 +17,7 @@ Domain utama [TeduhAlam](https://teduh-alam-id.vercel.app).
 
 | Peran       | Halaman masuk                                                          | Username               | Password              |
 | ----------- | ---------------------------------------------------------------------- | ---------------------- | --------------------- |
-| Super admin | [Super Admin](https://teduh-alam-id.vercel.app/admin/super-admin.html) | `superadmin@gmail.com` | `sahabatselamanya123` |
+| Super admin | [Super Admin](https://teduh-alam-id.vercel.app/admin/superadmin/index.html) | `superadmin@gmail.com` | `sahabatselamanya123` |
 | Admin mitra | [Login Mitra](https://teduh-alam-id.vercel.app/admin/login.html)       | `hakim`                | `hakim123456789`      |
 
 ## Teknologi
